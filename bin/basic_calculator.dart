@@ -12,6 +12,15 @@ bool isValidOperator(String op) {
   return ['+', '-', '*', '/', '%'].contains(op.trim());
 }
 
+/// Format a double for display: trims float artefacts (0.1 + 0.2 shows as
+/// 0.3, not 0.30000000000000004) while keeping the ".0" style for whole
+/// numbers (15.0 stays 15.0).
+String fmt(double value) {
+  final fixed = value.toStringAsFixed(10);
+  final trimmed = fixed.replaceAll(RegExp(r'0+$'), '');
+  return trimmed.endsWith('.') ? '${trimmed}0' : trimmed;
+}
+
 void main() {
   List<String> history = [];
   late double result;
@@ -37,7 +46,7 @@ void main() {
     stdout.write("Operator (+ - * / %), 'history', or 'exit': ");
     String? opInput = stdin.readLineSync();
     if (opInput == null) {
-      print("\n=== Final Result: $result ===");
+      print("\n=== Final Result: ${fmt(result)} ===");
       if (history.isNotEmpty) {
         print("\n=== Calculation History ===");
         for (int i = 0; i < history.length; i++) {
@@ -49,7 +58,7 @@ void main() {
     String op = opInput.toLowerCase().trim();
 
     if (op == 'exit') {
-      print("\n=== Final Result: $result ===");
+      print("\n=== Final Result: ${fmt(result)} ===");
       if (history.isNotEmpty) {
         print("\n=== Calculation History ===");
         for (int i = 0; i < history.length; i++) {
@@ -67,8 +76,8 @@ void main() {
         for (int i = 0; i < history.length; i++) {
           print("${i + 1}. ${history[i]}");
         }
-        print("Current Result: $result\n");
       }
+      print("Current Result: ${fmt(result)}\n");
       continue;
     }
 
@@ -89,7 +98,7 @@ void main() {
     }
 
     double previousResult = result;
-    String calculation = "$previousResult $op $num";
+    String calculation = "${fmt(previousResult)} $op ${fmt(num)}";
 
     switch (op) {
       case "+":
@@ -117,7 +126,7 @@ void main() {
         break;
     }
 
-    history.add("$calculation = $result");
-    print("Current Result: $result");
+    history.add("$calculation = ${fmt(result)}");
+    print("Current Result: ${fmt(result)}");
   }
 }

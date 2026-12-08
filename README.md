@@ -27,4 +27,9 @@ Operator (+ - * / %), 'history', or 'exit': exit
 - Crash on EOF at the operator prompt: the operator read used `stdin.readLineSync()!` (force-unwrap), while number reads were already safe. EOF (Ctrl+D / piped input ended) is now treated exactly like `exit`, printing the final result and history.
 
 ## Notes
-- `history` before any calculation prints "No calculations yet" without the current result, but after a calculation also prints "Current Result" — inconsistent format, cosmetic. Double formatting shows float artefacts (e.g. `0.30000000000000004`). `%` on doubles follows Dart's divisor-sign remainder rule, surprising for negatives. The `lib/` stub is dead code (nothing imports it).
+- `%` on doubles follows Dart's divisor-sign remainder rule, surprising for negatives.
+
+## Fixed 2026-12-08
+- `history` now always prints the current result too, so its format is the same before and after a calculation.
+- Results are formatted for display (10 decimal places, trailing zeros trimmed): `0.1 + 0.2` shows `0.3`, not `0.30000000000000004`; whole numbers still show as `15.0`.
+- Removed the stale "lib/ stub is dead code" note — `lib/` was already removed.
